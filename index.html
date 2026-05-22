@@ -221,6 +221,14 @@
       font-weight: 800;
     }
 
+    .date-hint {
+      min-height: 24px;
+      margin-top: 14px;
+      color: var(--rose);
+      font-size: 0.95rem;
+      font-weight: 850;
+    }
+
     /* Pantalla de sorpresa */
     .surprise {
       display: none;
@@ -297,6 +305,28 @@
       display: flex;
     }
 
+    .date-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    .date-actions .btn {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-date-no {
+      color: #8f3658;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #f0bfd0;
+      box-shadow: 0 12px 28px rgba(114, 39, 68, 0.16);
+    }
+
     /* Particulas */
     .particle-layer {
       position: fixed;
@@ -351,6 +381,11 @@
       .btn {
         width: 100%;
         white-space: normal;
+      }
+
+      .date-actions {
+        align-items: stretch;
+        flex-direction: column;
       }
 
       .btn-no {
@@ -414,10 +449,13 @@
     <div class="surprise-copy">
       <h2 id="surpriseTitle">Sabía que ibas a elegir bien 🤍</h2>
       <p>
-        Esta vez quería sorprenderte de una forma diferente. El 27 de mayo quiero que tengamos
-        una cita para crear un recuerdo bonito juntos.
+        Quisiera pasar este 27 una noche hermosa contigo, como esas que vivimos siempre que estamos
+        juntos riendo, bailando, cantando como locos y olvidándonos de todo.
       </p>
-      <p><strong>¿Me acompañas al concierto de Ken-Y?</strong></p>
+      <p>
+        Y son este tipo de momentos que me encantan vivirlos contigo.
+      </p>
+      <p><strong>¿Te gustaría acompañarme al concierto de Ken-Y?</strong></p>
     </div>
 
     <div class="tickets" aria-label="Entradas para el concierto">
@@ -431,6 +469,14 @@
         <span class="placeholder">Aquí va la entrada 2</span>
       </article>
     </div>
+
+    <div class="date-actions">
+      <a class="btn btn-yes" id="dateYesBtn" href="#" target="_blank" rel="noopener">
+        SÍ, quiero acompañarte 🤍
+      </a>
+      <button class="btn btn-date-no" id="dateNoBtn" type="button">NO</button>
+    </div>
+    <p class="date-hint" id="dateHint" aria-live="polite"></p>
   </section>
 
   <script>
@@ -439,18 +485,24 @@
     const surpriseScreen = document.querySelector("#surpriseScreen");
     const yesBtn = document.querySelector("#yesBtn");
     const noBtn = document.querySelector("#noBtn");
+    const dateYesBtn = document.querySelector("#dateYesBtn");
+    const dateNoBtn = document.querySelector("#dateNoBtn");
     const hint = document.querySelector("#hint");
+    const dateHint = document.querySelector("#dateHint");
     const particleLayer = document.querySelector("#particleLayer");
 
     const messages = [
-      "Uy casi 😅",
-      "No tan rápido",
-      "Los S/100 no eran tan fáciles",
-      "Mejor presiona SÍ 🤍",
-      "Hoy no se puede decir que no"
+      "NO ME ATRAPARÁS",
+      "MEJOR MARCA SÍ 🤍",
+      "NO ME ATRAPARÁS 😅",
+      "MEJOR MARCA SÍ"
     ];
 
     let particleTimer = null;
+
+    dateYesBtn.href = `https://wa.me/51904703590?text=${encodeURIComponent(
+      "Sí, quiero acompañarte al concierto de Ken-Y 🤍"
+    )}`;
 
     /* Fallback bonito para entradas faltantes */
     document.querySelectorAll(".ticket-card img").forEach((image) => {
@@ -462,16 +514,25 @@
     /* Boton NO escapando en mouse y touch */
     function moveNoButton() {
       const margin = 14;
-      const rect = noBtn.getBoundingClientRect();
+      const activeNoButton = document.body.classList.contains("surprise-open") ? dateNoBtn : noBtn;
+      const rect = activeNoButton.getBoundingClientRect();
       const maxX = Math.max(margin, window.innerWidth - rect.width - margin);
       const maxY = Math.max(margin, window.innerHeight - rect.height - margin);
       const nextX = margin + Math.random() * (maxX - margin);
       const nextY = margin + Math.random() * (maxY - margin);
 
-      noBtn.style.left = `${nextX}px`;
-      noBtn.style.top = `${nextY}px`;
-      noBtn.style.transform = "translate(0, 0)";
-      hint.textContent = messages[Math.floor(Math.random() * messages.length)];
+      activeNoButton.style.position = "fixed";
+      activeNoButton.style.zIndex = "8";
+      activeNoButton.style.left = `${nextX}px`;
+      activeNoButton.style.top = `${nextY}px`;
+      activeNoButton.style.transform = "translate(0, 0)";
+      const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+
+      if (document.body.classList.contains("surprise-open")) {
+        dateHint.textContent = randomMessage;
+      } else {
+        hint.textContent = randomMessage;
+      }
     }
 
     noBtn.addEventListener("pointerenter", moveNoButton);
@@ -480,6 +541,16 @@
       moveNoButton();
     });
     noBtn.addEventListener("click", (event) => {
+      event.preventDefault();
+      moveNoButton();
+    });
+
+    dateNoBtn.addEventListener("pointerenter", moveNoButton);
+    dateNoBtn.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      moveNoButton();
+    });
+    dateNoBtn.addEventListener("click", (event) => {
       event.preventDefault();
       moveNoButton();
     });
