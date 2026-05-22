@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sorpresa Ken-Y</title>
+  <style>
+    /* Reset y base */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --ink: #3d2230;
+      --muted: #744e5f;
+      --rose: #ad3f66;
+      --deep-rose: #722744;
+      --soft-rose: #ffe8f0;
+      --card: rgba(255, 255, 255, 0.78);
+      --line: rgba(255, 255, 255, 0.72);
+      --shadow: 0 28px 72px rgba(118, 43, 72, 0.22);
+    }
+
+    html {
+      min-height: 100%;
+      background: #f8dde1;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 18%, rgba(255, 255, 255, 0.82), transparent 23%),
+        radial-gradient(circle at 88% 12%, rgba(255, 245, 236, 0.88), transparent 20%),
+        radial-gradient(circle at 82% 88%, rgba(255, 211, 223, 0.82), transparent 24%),
+        linear-gradient(135deg, #fff7ef 0%, #f8dfe3 42%, #e7aebf 100%);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    body.surprise-open {
+      overflow-y: auto;
+    }
+
+    button {
+      border: 0;
+      font: inherit;
+    }
+
+    /* Decoracion de fondo */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .ambient::before,
+    .ambient::after {
+      content: "";
+      position: absolute;
+      width: min(56vw, 520px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      filter: blur(18px);
+      opacity: 0.34;
+      animation: breathe 8s ease-in-out infinite alternate;
+    }
+
+    .ambient::before {
+      left: -14%;
+      top: 8%;
+      background: #fff9f3;
+    }
+
+    .ambient::after {
+      right: -16%;
+      bottom: -12%;
+      background: #ffd0dd;
+      animation-delay: -3s;
+    }
+
+    @keyframes breathe {
+      from { transform: scale(0.94) translateY(0); }
+      to { transform: scale(1.08) translateY(-12px); }
+    }
+
+    /* Tarjetas principales */
+    .shell {
+      position: relative;
+      z-index: 2;
+      width: min(100%, 480px);
+    }
+
+    .panel {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 32px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      text-align: center;
+      animation: riseIn 700ms ease both;
+    }
+
+    @keyframes riseIn {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .intro {
+      padding: clamp(26px, 6vw, 40px);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 34px;
+      margin-bottom: 18px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 232, 240, 0.92);
+      color: var(--rose);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    h1,
+    h2 {
+      letter-spacing: 0;
+      color: #4b2637;
+    }
+
+    h1 {
+      margin-bottom: 14px;
+      font-size: clamp(2rem, 9vw, 2.85rem);
+      line-height: 1.04;
+    }
+
+    h2 {
+      margin-bottom: 14px;
+      font-size: clamp(1.8rem, 7vw, 2.65rem);
+      line-height: 1.08;
+    }
+
+    p {
+      color: var(--muted);
+      font-size: clamp(1rem, 3.8vw, 1.08rem);
+      line-height: 1.65;
+    }
+
+    strong {
+      color: #54263a;
+    }
+
+    /* Botones */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      min-height: 82px;
+      margin-top: 26px;
+    }
+
+    .btn {
+      min-height: 52px;
+      border-radius: 999px;
+      padding: 14px 20px;
+      cursor: pointer;
+      font-weight: 850;
+      white-space: nowrap;
+      transition:
+        transform 180ms ease,
+        box-shadow 180ms ease,
+        background 180ms ease;
+    }
+
+    .btn-yes {
+      color: #fff;
+      background: linear-gradient(135deg, var(--rose), var(--deep-rose));
+      box-shadow: 0 16px 28px rgba(114, 39, 68, 0.28);
+    }
+
+    .btn-yes:hover,
+    .btn-yes:focus-visible {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 34px rgba(114, 39, 68, 0.32);
+    }
+
+    .btn-no {
+      position: fixed;
+      z-index: 8;
+      left: 50%;
+      top: calc(50% + 116px);
+      color: #8f3658;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #f0bfd0;
+      box-shadow: 0 12px 28px rgba(114, 39, 68, 0.16);
+      transform: translateX(18px);
+    }
+
+    .hint {
+      min-height: 24px;
+      margin-top: 12px;
+      color: var(--rose);
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    /* Pantalla de sorpresa */
+    .surprise {
+      display: none;
+      width: min(100%, 920px);
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      padding: clamp(24px, 5vw, 38px);
+      scrollbar-width: thin;
+    }
+
+    .surprise.is-visible {
+      display: block;
+    }
+
+    .surprise-copy {
+      max-width: 700px;
+      margin-inline: auto;
+    }
+
+    .surprise-copy p + p {
+      margin-top: 12px;
+    }
+
+    .tickets {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(14px, 3vw, 22px);
+      margin-top: clamp(22px, 4vw, 30px);
+    }
+
+    .ticket-card {
+      position: relative;
+      min-height: 280px;
+      overflow: hidden;
+      border: 1px solid rgba(244, 195, 212, 0.88);
+      border-radius: 24px;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(255, 239, 245, 0.86)),
+        repeating-linear-gradient(135deg, rgba(173, 63, 102, 0.08) 0 10px, transparent 10px 20px);
+      box-shadow: 0 18px 40px rgba(118, 43, 72, 0.14);
+      display: grid;
+      place-items: center;
+      padding: 14px;
+    }
+
+    .ticket-card img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-height: 470px;
+      border-radius: 16px;
+      object-fit: contain;
+      background: #fff;
+    }
+
+    .placeholder {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 250px;
+      border: 1px dashed rgba(173, 63, 102, 0.38);
+      border-radius: 18px;
+      color: var(--rose);
+      font-weight: 850;
+      background: rgba(255, 255, 255, 0.58);
+    }
+
+    .ticket-card.is-missing img {
+      display: none;
+    }
+
+    .ticket-card.is-missing .placeholder {
+      display: flex;
+    }
+
+    /* Particulas */
+    .particle-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      bottom: -36px;
+      opacity: 0;
+      color: rgba(173, 63, 102, 0.72);
+      font-size: 18px;
+      animation: floatUp var(--duration) linear forwards;
+    }
+
+    @keyframes floatUp {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0) scale(0.82) rotate(0deg);
+      }
+      14% {
+        opacity: 0.82;
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--drift), -112vh, 0) scale(1.45) rotate(18deg);
+      }
+    }
+
+    @media (max-width: 680px) {
+      body {
+        align-items: start;
+        padding: 18px;
+      }
+
+      .shell {
+        margin-top: 38px;
+      }
+
+      .panel {
+        border-radius: 26px;
+      }
+
+      .actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn {
+        width: 100%;
+        white-space: normal;
+      }
+
+      .btn-no {
+        width: auto;
+        max-width: calc(100vw - 36px);
+        left: 50%;
+        top: calc(50% + 152px);
+        transform: translateX(-50%);
+      }
+
+      .surprise {
+        max-height: none;
+        margin-block: 12px;
+      }
+
+      .tickets {
+        grid-template-columns: 1fr;
+      }
+
+      .ticket-card {
+        min-height: 230px;
+        border-radius: 20px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="particle-layer" id="particleLayer" aria-hidden="true"></div>
+
+  <main class="shell" id="introScreen">
+    <section class="panel intro" aria-labelledby="introTitle">
+      <span class="eyebrow">Una invitacion especial</span>
+      <h1 id="introTitle">¿Quieres ver tu sorpresa?</h1>
+      <p>
+        Antes de abrirla, solo tienes dos opciones. Pero cuidado... si logras presionar
+        <strong>NO</strong>, ganas S/100 😅
+      </p>
+
+      <div class="actions">
+        <button class="btn btn-yes" id="yesBtn" type="button">SÍ, ver sorpresa 🤍</button>
+        <button class="btn btn-no" id="noBtn" type="button">NO, quiero S/100</button>
+      </div>
+
+      <p class="hint" id="hint" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <section class="panel surprise" id="surpriseScreen" aria-labelledby="surpriseTitle">
+    <div class="surprise-copy">
+      <h2 id="surpriseTitle">Sabía que ibas a elegir bien 🤍</h2>
+      <p>
+        Esta vez quería sorprenderte de una forma diferente. El 27 de mayo quiero que tengamos
+        una cita para crear un recuerdo bonito juntos.
+      </p>
+      <p><strong>¿Me acompañas al concierto de Ken-Y?</strong></p>
+    </div>
+
+    <div class="tickets" aria-label="Entradas para el concierto">
+      <article class="ticket-card">
+        <img src="assets/ticket1.jpg" alt="Entrada 1 para el concierto de Ken-Y" />
+        <span class="placeholder">Aquí va la entrada 1</span>
+      </article>
+
+      <article class="ticket-card">
+        <img src="assets/ticket2.jpg" alt="Entrada 2 para el concierto de Ken-Y" />
+        <span class="placeholder">Aquí va la entrada 2</span>
+      </article>
+    </div>
+  </section>
+
+  <script>
+    /* Elementos principales */
+    const introScreen = document.querySelector("#introScreen");
+    const surpriseScreen = document.querySelector("#surpriseScreen");
+    const yesBtn = document.querySelector("#yesBtn");
+    const noBtn = document.querySelector("#noBtn");
+    const hint = document.querySelector("#hint");
+    const particleLayer = document.querySelector("#particleLayer");
+
+    const messages = [
+      "Uy casi 😅",
+      "No tan rápido",
+      "Los S/100 no eran tan fáciles",
+      "Mejor presiona SÍ 🤍",
+      "Hoy no se puede decir que no"
+    ];
+
+    let particleTimer = null;
+
+    /* Fallback bonito para entradas faltantes */
+    document.querySelectorAll(".ticket-card img").forEach((image) => {
+      image.addEventListener("error", () => {
+        image.closest(".ticket-card").classList.add("is-missing");
+      });
+    });
+
+    /* Boton NO escapando en mouse y touch */
+    function moveNoButton() {
+      const margin = 14;
+      const rect = noBtn.getBoundingClientRect();
+      const maxX = Math.max(margin, window.innerWidth - rect.width - margin);
+      const maxY = Math.max(margin, window.innerHeight - rect.height - margin);
+      const nextX = margin + Math.random() * (maxX - margin);
+      const nextY = margin + Math.random() * (maxY - margin);
+
+      noBtn.style.left = `${nextX}px`;
+      noBtn.style.top = `${nextY}px`;
+      noBtn.style.transform = "translate(0, 0)";
+      hint.textContent = messages[Math.floor(Math.random() * messages.length)];
+    }
+
+    noBtn.addEventListener("pointerenter", moveNoButton);
+    noBtn.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      moveNoButton();
+    });
+    noBtn.addEventListener("click", (event) => {
+      event.preventDefault();
+      moveNoButton();
+    });
+
+    /* Apertura de sorpresa */
+    yesBtn.addEventListener("click", () => {
+      introScreen.style.display = "none";
+      noBtn.style.display = "none";
+      surpriseScreen.classList.add("is-visible");
+      document.body.classList.add("surprise-open");
+      startParticles();
+    });
+
+    /* Corazones y particulas flotantes */
+    function createParticle() {
+      const particle = document.createElement("span");
+      const symbols = ["🤍", "♡", "✨", "♥"];
+
+      particle.className = "particle";
+      particle.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      particle.style.left = `${Math.random() * 100}vw`;
+      particle.style.setProperty("--drift", `${Math.random() * 80 - 40}px`);
+      particle.style.setProperty("--duration", `${4.5 + Math.random() * 2.8}s`);
+
+      particleLayer.appendChild(particle);
+      window.setTimeout(() => particle.remove(), 7600);
+    }
+
+    function startParticles() {
+      if (particleTimer) return;
+
+      for (let index = 0; index < 12; index += 1) {
+        window.setTimeout(createParticle, index * 110);
+      }
+
+      particleTimer = window.setInterval(createParticle, 420);
+    }
+  </script>
+</body>
+</html>
